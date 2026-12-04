@@ -1,5 +1,4 @@
-import { scoreHand } from "../domain/score";
-import { loadHandRules } from "./hand-rules";
+import { scoreHandUnder } from "./hand-rules";
 import { RescorePorts } from "./rescore.ports";
 
 export interface Rescore {
@@ -27,9 +26,9 @@ export class RescoreUseCase implements Rescore {
   async execute(): Promise<void> {
     const { hands, scores, variant } = this.ports;
     const hand = hands.get();
-    const score = await loadHandRules(this.ports, variant.get(), hand.cardIds)
-      .then(({ cards, rules }) => scoreHand(cards, hand.choices, rules))
-      .catch(() => null);
+    const score = await scoreHandUnder(this.ports, variant.get(), hand).catch(
+      () => null,
+    );
 
     if (hands.get() === hand) {
       scores.save(score);
