@@ -45,6 +45,11 @@
     --warning-muted: 42 31 26;
     --warning-foreground: 248 181 150;
     --success: 157 212 154;
+    /* The destructive confirm button: Clear the scoreboard, Remove a score */
+    --destructive-muted: 58 31 34;
+    --destructive-foreground: 255 179 179;
+    /* Rows and dialogs raised above a popover sheet */
+    --raised: 38 45 59;
     --camera: 11 13 18;
     /* The blanked breakdown row's diagonal bands */
     --stripe: 34 40 54;
@@ -58,6 +63,11 @@
     --gem-lines: 111 147 176;
     --gem-glint: 255 255 255;
     --gem-glow: 190 225 255;
+    /* The scoreboard's pull-up strip and the top of its panel, in muted gold. Titles use accent-foreground. */
+    --scoreboard: 42 37 25;
+    --scoreboard-border: 107 90 51;
+    --scoreboard-badge: 74 61 34;
+    --scoreboard-muted-foreground: 169 154 116;
 
     /* Suit colours, matching the printed cards */
     --suit-army: 0 0 0;
@@ -103,6 +113,9 @@
   --color-warning-muted: rgb(var(--warning-muted));
   --color-warning-foreground: rgb(var(--warning-foreground));
   --color-success: rgb(var(--success));
+  --color-destructive-muted: rgb(var(--destructive-muted));
+  --color-destructive-foreground: rgb(var(--destructive-foreground));
+  --color-raised: rgb(var(--raised));
   --color-camera: rgb(var(--camera));
   --color-stripe: rgb(var(--stripe));
   --color-stripe-alt: rgb(var(--stripe-alt));
@@ -113,6 +126,10 @@
   --color-gem-lines: rgb(var(--gem-lines));
   --color-gem-glint: rgb(var(--gem-glint));
   --color-gem-glow: rgb(var(--gem-glow));
+  --color-scoreboard: rgb(var(--scoreboard));
+  --color-scoreboard-border: rgb(var(--scoreboard-border));
+  --color-scoreboard-badge: rgb(var(--scoreboard-badge));
+  --color-scoreboard-muted-foreground: rgb(var(--scoreboard-muted-foreground));
 
   --color-suit-army: rgb(var(--suit-army));
   --color-suit-artifact: rgb(var(--suit-artifact));
