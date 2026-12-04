@@ -6,18 +6,24 @@ import {
   waitFor,
 } from "@testing-library/react-native";
 import { AddCardToHandUseCase } from "../../../../application/add-card-to-hand.usecase";
+import {
+  AddHandToScoreboard,
+  AddHandToScoreboardUseCase,
+} from "../../../../application/add-hand-to-scoreboard.usecase";
 import type { AppUseCases } from "../../../../application/app-use-cases";
 import {
   ChooseCard,
   ChooseCardUseCase,
 } from "../../../../application/choose-card.usecase";
 import { ClearHandUseCase } from "../../../../application/clear-hand.usecase";
+import { ClearScoreboardUseCase } from "../../../../application/clear-scoreboard.usecase";
 import {
   AppInfoView,
   LoadAppInfoUseCase,
 } from "../../../../application/load-app-info.usecase";
 import { LoadVariantUseCase } from "../../../../application/load-variant.usecase";
 import { RemoveCardFromHandUseCase } from "../../../../application/remove-card-from-hand.usecase";
+import { RemoveFromScoreboardUseCase } from "../../../../application/remove-from-scoreboard.usecase";
 import {
   RecogniseHandUseCase,
   ScanResult,
@@ -88,6 +94,7 @@ export async function renderApp({
   chooseCard,
   recogniseHand = () => Promise.reject(new Error("No scan expected")),
   replaceHand,
+  addHandToScoreboard,
   loadAppInfo = async () => ({ version: null, buildNumber: null }),
 }: {
   scoreHand?: (hand: Hand) => Promise<number | HandScore>;
@@ -101,6 +108,7 @@ export async function renderApp({
   // What the recognizer finds in a photo. Only the matches are used: the hand size comes from the variant.
   recogniseHand?: (imageUri: string) => Promise<ScanResult>;
   replaceHand?: ReplaceHand["execute"];
+  addHandToScoreboard?: AddHandToScoreboard["execute"];
   loadAppInfo?: () => Promise<AppInfoView>;
 } = {}) {
   const catalogs = catalogsFor(loadCards, preScoring, handSize);
@@ -143,10 +151,14 @@ export async function renderApp({
   };
   const useCases: AppUseCases = {
     addCardToHand: new AddCardToHandUseCase(ports),
+    addHandToScoreboard: addHandToScoreboard
+      ? { execute: addHandToScoreboard }
+      : new AddHandToScoreboardUseCase(ports),
     chooseCard: chooseCard
       ? { execute: chooseCard }
       : new ChooseCardUseCase(ports),
     clearHand: new ClearHandUseCase(ports),
+    clearScoreboard: new ClearScoreboardUseCase(ports),
     loadAppInfo: new LoadAppInfoUseCase({
       appInfo: { get: loadAppInfo },
       appVersion: stores.appVersion,
@@ -155,6 +167,7 @@ export async function renderApp({
     loadVariant: new LoadVariantUseCase(ports),
     recogniseHand: new RecogniseHandUseCase(ports),
     removeCardFromHand: new RemoveCardFromHandUseCase(ports),
+    removeFromScoreboard: new RemoveFromScoreboardUseCase(ports),
     replaceHand: replaceHand
       ? { execute: replaceHand }
       : new ReplaceHandUseCase(ports),

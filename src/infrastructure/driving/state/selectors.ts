@@ -4,7 +4,8 @@ import type { ScanResult } from "../../../application/recognise-hand.usecase";
 import type { CardId, Suit } from "../../../domain/card";
 import type { BlankReason } from "../../../domain/blanking";
 import type { ConditionFacts } from "../../../domain/conditions";
-import type { ScoreLine, ScoreReason } from "../../../domain/score";
+import type { Choices } from "../../../domain/choices";
+import type { HandScore, ScoreLine, ScoreReason } from "../../../domain/score";
 import type { RootState } from "./store";
 
 // A stable empty list until the variant loads, so selectors built on it don't recompute.
@@ -412,101 +413,198 @@ function toReasonView(
   }
 }
 
-// The hand score split up for display. Cards are listed highest-scoring first; a card not yet scored, while a new score is in flight, comes last with no figures.
-export const selectBreakdown = createSelector(
-  [selectCards, selectHandCards, selectChoices, selectHandScore],
-  (allCards, cards, choices, handScore) => {
-    const nameOf = (cardId: CardId | null) =>
-      allCards.find((card) => card.id === cardId)?.name ?? null;
+/*
+  A hand's score split up for display: the live hand's, or a player's saved one on the scoreboard. Cards are listed
+  highest-scoring first; a card not yet scored, while a new score is in flight, comes last with no figures.
+*/
+function breakdownOf(
+  allCards: readonly CardView[],
+  cards: readonly CardView[],
+  choices: Choices,
+  handScore: HandScore | null,
+) {
+  const nameOf = (cardId: CardId | null) =>
+    allCards.find((card) => card.id === cardId)?.name ?? null;
 
-    // Cards a choice took from the discard area, which the latest score lists after the hand.
-    const addedCards = (handScore?.cards ?? []).flatMap(
-      ({ cardId, addedBy }) =>
-        addedBy === undefined
-          ? []
-          : allCards
-              .filter((card) => card.id === cardId)
-              .map((card) => ({ ...card, addedBy })),
-    );
+  // Cards a choice took from the discard area, which the latest score lists after the hand.
+  const addedCards = (handScore?.cards ?? []).flatMap(({ cardId, addedBy }) =>
+    addedBy === undefined
+      ? []
+      : allCards
+          .filter((card) => card.id === cardId)
+          .map((card) => ({ ...card, addedBy })),
+  );
 
-    const rows = [
-      ...cards.map((card) => ({ ...card, addedBy: null })),
-      ...addedCards,
-    ]
-      .map(({ id, name, suit, choice, addedBy }) => {
-        const cardScore = handScore?.cards.find(
-          (scored) => scored.cardId === id,
-        );
+  const rows = [
+    ...cards.map((card) => ({ ...card, addedBy: null })),
+    ...addedCards,
+  ]
+    .map(({ id, name, suit, choice, addedBy }) => {
+      const cardScore = handScore?.cards.find((scored) => scored.cardId === id);
 
-        const choosesCard = choice !== null && addedBy === null;
-        const chosenCard = choosesCard
-          ? allCards.find((card) => card.id === choices[id]?.cardId)
-          : undefined;
-        const chosenScore = handScore?.cards.find(
-          (scored) => scored.cardId === chosenCard?.id,
-        );
-
-        return {
-          id,
-          name,
-          // The suit it was scored as, which differs from its own when it took another card's.
-          suit: cardScore?.suit ?? suit,
-          // The chosen card, for a card with a choice that has been made, with its suit as scored when it is in the hand. Only a card in the hand has a row of its own.
-          chosen: chosenCard
-            ? {
-                id: chosenCard.id,
-                name: chosenCard.name,
-                suit: chosenScore?.suit ?? chosenCard.suit,
-                // In the hand, or added to it by the latest score.
-                inHand:
-                  cards.some((card) => card.id === chosenCard.id) ||
-                  chosenScore !== undefined,
-              }
-            : null,
-          // The suit chosen for that card, for a choice that includes one.
-          chosenSuit: chosenCard ? (choices[id]?.suit ?? null) : null,
-          choicePending: choosesCard && !chosenCard,
-          // For a card taken from the discard area, the name of the card that took it. It isn't in the hand, so it can't be removed from it.
-          addedByName: addedBy === null ? null : nameOf(addedBy),
-          blanked: cardScore?.blanked ?? false,
-          // Why it was blanked, for a blanked card.
-          blankReason: cardScore?.blankReason
-            ? toBlankReasonView(
-                cardScore.blankReason,
-                (cardId) => nameOf(cardId) ?? cardId,
-              )
-            : null,
-          points: cardScore?.total ?? null,
-          figures: cardScore && {
-            total: String(cardScore.total),
-            base: String(cardScore.base),
-            // One line for each bonus and penalty that scored, bonuses first.
-            lines: cardScore.lines.map(
-              ({ ability, points, reason }): BreakdownLine => ({
-                ability,
-                value: signed(points),
-                reason: toReasonView(
-                  reason,
-                  (cardId) => nameOf(cardId) ?? cardId,
-                ),
-              }),
-            ),
-          },
-        };
-      })
-      // Blanked cards go last. Stable, so ties keep hand order. Unscored cards rank as -Infinity, and two of them give NaN, which || 0 treats as a tie.
-      .sort(
-        (a, b) =>
-          Number(a.blanked) - Number(b.blanked) ||
-          (b.points ?? -Infinity) - (a.points ?? -Infinity) ||
-          0,
+      const choosesCard = choice !== null && addedBy === null;
+      const chosenCard = choosesCard
+        ? allCards.find((card) => card.id === choices[id]?.cardId)
+        : undefined;
+      const chosenScore = handScore?.cards.find(
+        (scored) => scored.cardId === chosenCard?.id,
       );
 
-    return { rows };
-  },
+      return {
+        id,
+        name,
+        // The suit it was scored as, which differs from its own when it took another card's.
+        suit: cardScore?.suit ?? suit,
+        // The chosen card, for a card with a choice that has been made, with its suit as scored when it is in the hand. Only a card in the hand has a row of its own.
+        chosen: chosenCard
+          ? {
+              id: chosenCard.id,
+              name: chosenCard.name,
+              suit: chosenScore?.suit ?? chosenCard.suit,
+              // In the hand, or added to it by the latest score.
+              inHand:
+                cards.some((card) => card.id === chosenCard.id) ||
+                chosenScore !== undefined,
+            }
+          : null,
+        // The suit chosen for that card, for a choice that includes one.
+        chosenSuit: chosenCard ? (choices[id]?.suit ?? null) : null,
+        choicePending: choosesCard && !chosenCard,
+        // For a card taken from the discard area, the name of the card that took it. It isn't in the hand, so it can't be removed from it.
+        addedByName: addedBy === null ? null : nameOf(addedBy),
+        blanked: cardScore?.blanked ?? false,
+        // Why it was blanked, for a blanked card.
+        blankReason: cardScore?.blankReason
+          ? toBlankReasonView(
+              cardScore.blankReason,
+              (cardId) => nameOf(cardId) ?? cardId,
+            )
+          : null,
+        points: cardScore?.total ?? null,
+        figures: cardScore && {
+          total: String(cardScore.total),
+          base: String(cardScore.base),
+          // One line for each bonus and penalty that scored, bonuses first.
+          lines: cardScore.lines.map(
+            ({ ability, points, reason }): BreakdownLine => ({
+              ability,
+              value: signed(points),
+              reason: toReasonView(
+                reason,
+                (cardId) => nameOf(cardId) ?? cardId,
+              ),
+            }),
+          ),
+        },
+      };
+    })
+    // Blanked cards go last. Stable, so ties keep hand order. Unscored cards rank as -Infinity, and two of them give NaN, which || 0 treats as a tie.
+    .sort(
+      (a, b) =>
+        Number(a.blanked) - Number(b.blanked) ||
+        (b.points ?? -Infinity) - (a.points ?? -Infinity) ||
+        0,
+    );
+
+  return { rows };
+}
+
+export const selectBreakdown = createSelector(
+  [selectCards, selectHandCards, selectChoices, selectHandScore],
+  breakdownOf,
 );
 
 export type BreakdownRow = ReturnType<typeof selectBreakdown>["rows"][number];
+
+// The names of the cards in the hand still waiting for a choice, in grid order, for the scoreboard sheet's warning.
+export const selectPendingChoiceCardNames = createSelector(
+  [selectCards, selectPendingChoiceCardIds],
+  (cards, cardIds) =>
+    cardIds.flatMap((cardId) =>
+      cards.filter((card) => card.id === cardId).map((card) => card.name),
+    ),
+);
+
+const selectBoard = (state: RootState) => state.scoreboard;
+
+/*
+  The current game's scores, highest first. Equal scores share a rank, as "=2", and keep the order they were added in.
+  The leaders are every player on the top score.
+*/
+export const selectScoreboard = createSelector([selectBoard], (board) => {
+  const sorted = board
+    .map(({ player, score }) => ({ player, total: score.total }))
+    .sort((a, b) => b.total - a.total);
+  const rows = sorted.map((row) => {
+    const rank = 1 + sorted.filter((other) => other.total > row.total).length;
+
+    return {
+      ...row,
+      rank,
+      tied: sorted.filter((other) => other.total === row.total).length > 1,
+      top: rank === 1,
+    };
+  });
+  const leaders = rows.filter((row) => row.top);
+
+  return {
+    rows,
+    count: rows.length,
+    leaders: leaders.map((row) => row.player),
+    topScore: leaders[0]?.total ?? null,
+  };
+});
+
+export type ScoreboardRow = ReturnType<typeof selectScoreboard>["rows"][number];
+
+/*
+  The player already on the board under this name, as they'd be replaced by adding it, or null. Names match ignoring
+  case and surrounding spaces, as the domain's samePlayer does, which infrastructure can't call.
+*/
+export const selectScoreboardEntryFor = createSelector(
+  [selectBoard, (_: RootState, name: string) => name.trim().toLowerCase()],
+  (board, name) => {
+    const entry =
+      name === ""
+        ? undefined
+        : board.find(({ player }) => player.trim().toLowerCase() === name);
+
+    return entry ? { player: entry.player, total: entry.score.total } : null;
+  },
+);
+
+/*
+  A player's saved hand, read-only, with their place on the board, or null when they aren't on it. The player is named
+  as the board has them.
+*/
+export const selectPlayerHand = createSelector(
+  [
+    selectCards,
+    selectBoard,
+    selectScoreboard,
+    (_: RootState, player: string) => player,
+  ],
+  (allCards, board, scoreboard, player) => {
+    const entry = board.find((e) => e.player === player);
+    const row = scoreboard.rows.find((r) => r.player === player);
+
+    if (!entry || !row) {
+      return null;
+    }
+
+    const cards = entry.hand.cardIds.flatMap((cardId) =>
+      allCards.filter((card) => card.id === cardId),
+    );
+
+    return {
+      player,
+      rank: row.rank,
+      tied: row.tied,
+      total: entry.score.total,
+      breakdown: breakdownOf(allCards, cards, entry.hand.choices, entry.score),
+    };
+  },
+);
 
 const cardsText = (count: number) =>
   count === 1 ? "1 card" : `${count} cards`;

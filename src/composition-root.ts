@@ -4,12 +4,20 @@ import {
   AddCardToHand,
   AddCardToHandUseCase,
 } from "./application/add-card-to-hand.usecase";
+import {
+  AddHandToScoreboard,
+  AddHandToScoreboardUseCase,
+} from "./application/add-hand-to-scoreboard.usecase";
 import { AppUseCases } from "./application/app-use-cases";
 import {
   ChooseCard,
   ChooseCardUseCase,
 } from "./application/choose-card.usecase";
 import { ClearHand, ClearHandUseCase } from "./application/clear-hand.usecase";
+import {
+  ClearScoreboard,
+  ClearScoreboardUseCase,
+} from "./application/clear-scoreboard.usecase";
 import {
   LoadAppInfo,
   LoadAppInfoUseCase,
@@ -26,6 +34,10 @@ import {
   RemoveCardFromHand,
   RemoveCardFromHandUseCase,
 } from "./application/remove-card-from-hand.usecase";
+import {
+  RemoveFromScoreboard,
+  RemoveFromScoreboardUseCase,
+} from "./application/remove-from-scoreboard.usecase";
 import {
   ReplaceHand,
   ReplaceHandUseCase,
@@ -64,19 +76,27 @@ export function createApp(): { store: AppStore; useCases: AppUseCases } {
     variantCatalog: asFunction(() => new InMemoryVariantCatalog()).singleton(),
     hands: asValue(stores.hands),
     scores: asValue(stores.scores),
+    scoreboard: asValue(stores.scoreboard),
     variant: asValue(stores.variant),
     loadedVariant: asValue(stores.loadedVariant),
     appVersion: asValue(stores.appVersion),
-    // One lock for every use case that changes the hand.
+    // One lock for every use case that changes the hand or the scoreboard.
     handLock: asValue(new Mutex()),
     addCardToHand: asFunction(
       (deps: Cradle): AddCardToHand => new AddCardToHandUseCase(deps),
+    ).singleton(),
+    addHandToScoreboard: asFunction(
+      (deps: Cradle): AddHandToScoreboard =>
+        new AddHandToScoreboardUseCase(deps),
     ).singleton(),
     chooseCard: asFunction(
       (deps: Cradle): ChooseCard => new ChooseCardUseCase(deps),
     ).singleton(),
     clearHand: asFunction(
       (deps: Cradle): ClearHand => new ClearHandUseCase(deps),
+    ).singleton(),
+    clearScoreboard: asFunction(
+      (deps: Cradle): ClearScoreboard => new ClearScoreboardUseCase(deps),
     ).singleton(),
     loadAppInfo: asFunction(
       (deps: Cradle): LoadAppInfo => new LoadAppInfoUseCase(deps),
@@ -89,6 +109,10 @@ export function createApp(): { store: AppStore; useCases: AppUseCases } {
     ).singleton(),
     removeCardFromHand: asFunction(
       (deps: Cradle): RemoveCardFromHand => new RemoveCardFromHandUseCase(deps),
+    ).singleton(),
+    removeFromScoreboard: asFunction(
+      (deps: Cradle): RemoveFromScoreboard =>
+        new RemoveFromScoreboardUseCase(deps),
     ).singleton(),
     replaceHand: asFunction(
       (deps: Cradle): ReplaceHand => new ReplaceHandUseCase(deps),
@@ -104,12 +128,15 @@ export function createApp(): { store: AppStore; useCases: AppUseCases } {
     store,
     useCases: {
       addCardToHand: cradle.addCardToHand,
+      addHandToScoreboard: cradle.addHandToScoreboard,
       chooseCard: cradle.chooseCard,
       clearHand: cradle.clearHand,
+      clearScoreboard: cradle.clearScoreboard,
       loadAppInfo: cradle.loadAppInfo,
       loadVariant: cradle.loadVariant,
       recogniseHand: cradle.recogniseHand,
       removeCardFromHand: cradle.removeCardFromHand,
+      removeFromScoreboard: cradle.removeFromScoreboard,
       replaceHand: cradle.replaceHand,
       rescore: cradle.rescore,
     },

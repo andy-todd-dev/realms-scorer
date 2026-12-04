@@ -1,5 +1,6 @@
 import type { Hand } from "../../../domain/hand";
 import type { HandScore } from "../../../domain/score";
+import type { Scoreboard } from "../../../domain/scoreboard";
 import type { VariantId } from "../../../domain/variant";
 import type { AppInfoView } from "../../../application/load-app-info.usecase";
 import type { LoadedVariant } from "../../../application/load-variant.usecase";
@@ -7,6 +8,7 @@ import { appInfoSaved } from "./app-info-slice";
 import { handSaved } from "./hand-slice";
 import { loadedVariantSaved } from "./loaded-variant-slice";
 import { scoreSaved } from "./score-slice";
+import { scoreboardSaved } from "./scoreboard-slice";
 import type { AppStore } from "./store";
 
 /*
@@ -24,6 +26,13 @@ export function reduxStores(store: AppStore) {
     scores: {
       save: (score: HandScore | null) => {
         store.dispatch(scoreSaved(score));
+      },
+    },
+    // Async, as the scoreboard ports are, so storing the board later doesn't change the use cases.
+    scoreboard: {
+      get: async (): Promise<Scoreboard> => store.getState().scoreboard,
+      save: async (board: Scoreboard) => {
+        store.dispatch(scoreboardSaved(board));
       },
     },
     variant: { get: (): VariantId => store.getState().variant },
