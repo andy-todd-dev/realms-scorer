@@ -81,7 +81,8 @@ export function AddScorePill({ testID }: { testID: string }) {
       size="sm"
       variant="outline"
       onPress={() => navigate(addSheetOpened())}
-      className="gap-1 border-[1.5px] border-primary pr-3.5 pl-2.5"
+      // Solid set explicitly, rather than left to the border-style variable's default, so it can't show the empty hand's dashes.
+      className="gap-1 border-[1.5px] border-solid border-primary pr-3.5 pl-2.5"
     >
       <ButtonIcon as={Plus} className="h-4 w-4 text-primary" />
       <ButtonText className="font-body-semibold text-primary">Add</ButtonText>

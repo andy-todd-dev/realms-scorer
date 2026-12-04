@@ -69,17 +69,24 @@ function SheetBody({ onClose }: { onClose: () => void }) {
   const { navigate } = useNavigation();
   const { addHandToScoreboard } = useUseCases();
   const [name, setName] = useState("");
-  const [adding, setAdding] = useState(false);
   const [failed, setFailed] = useState(false);
-  const score = useAppSelector(selectScore);
-  const { length: cardCount } = useAppSelector(selectHandCardIds);
-  const pendingCards = useAppSelector(selectPendingChoiceCardNames);
-  const { count: boardCount } = useAppSelector(selectScoreboard);
-  const existing = useAppSelector((state) =>
-    selectScoreboardEntryFor(state, name),
-  );
+  const live = {
+    score: useAppSelector(selectScore),
+    cardCount: useAppSelector(selectHandCardIds).length,
+    pendingCards: useAppSelector(selectPendingChoiceCardNames),
+    boardCount: useAppSelector(selectScoreboard).count,
+    existing: useAppSelector((state) => selectScoreboardEntryFor(state, name)),
+  };
+  /*
+    What the sheet showed when Add was pressed, kept until the add finishes. The add saves the board and empties the
+    hand before it returns, and the sheet would otherwise show the player as already on the board, and the empty hand.
+  */
+  const [adding, setAdding] = useState<typeof live | null>(null);
+  const [addCompleted, setAddCompleted] = useState(false);
+  const { score, cardCount, pendingCards, boardCount, existing } =
+    adding ?? live;
   const player = name.trim();
-  const canAdd = player !== "" && !adding;
+  const canAdd = player !== "" && adding === null;
 
   // Changing the name clears the last failure, so the player can try again.
   const changeName = (text: string) => {
@@ -89,15 +96,16 @@ function SheetBody({ onClose }: { onClose: () => void }) {
 
   // The sheet stays open, with the name, if adding fails, so nothing typed is lost.
   const add = async (newGame: boolean) => {
-    setAdding(true);
+    setAdding(live);
     setFailed(false);
     try {
       await addHandToScoreboard.execute({ player, newGame });
+      setAddCompleted(true);
       navigate(scoreAdded(player));
     } catch {
       setFailed(true);
     } finally {
-      setAdding(false);
+      setAdding(null);
     }
   };
 
@@ -165,7 +173,7 @@ function SheetBody({ onClose }: { onClose: () => void }) {
         </Input>
       </VStack>
 
-      {existing && (
+      {existing && !addCompleted && (
         <Warning testID="add-score-replaces">
           {replaceWarning(existing.player, existing.total)}
         </Warning>
