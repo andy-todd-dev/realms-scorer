@@ -1,5 +1,7 @@
 import { screen, userEvent, waitFor } from "@testing-library/react-native";
-import { withIsland } from "../testing/fixtures";
+import type { Hand } from "../../../../domain/hand";
+import type { HandScore } from "../../../../domain/score";
+import { sumStrengths, totalOnly, withIsland } from "../testing/fixtures";
 import { expectScore, renderApp } from "../testing/render-app";
 
 type App = Awaited<ReturnType<typeof renderApp>>;
@@ -183,6 +185,38 @@ describe("adding a hand to the scoreboard", () => {
 
     expect(await screen.findByTestId("score-Dee")).toHaveTextContent("20");
     expect(screen.queryByTestId("breakdown-title")).toBeNull();
+  });
+
+  it("keeps showing the hand and board as they were while the add finishes", async () => {
+    // Holds the rescore of the emptied hand, which the add waits for, so the sheet stays up after the board has changed.
+    let finishRescore: () => void = () => {};
+    const scoreHand = (hand: Hand) =>
+      hand.cardIds.length > 0
+        ? sumStrengths(hand)
+        : new Promise<HandScore>((resolve) => {
+            finishRescore = () => resolve(totalOnly(0));
+          });
+    const app = await renderApp({ scoreHand });
+
+    await app.tapCard("king");
+    await expectScore("8");
+    await startAdding(app, "Beth");
+    await app.press("add-score");
+
+    // The board now has Beth and the hand is empty, but this is still the add the player pressed.
+    await waitFor(() =>
+      expect(screen.getByTestId("card-tile-king")).not.toBeChecked(),
+    );
+    expect(screen.queryByTestId("add-score-replaces")).toBeNull();
+    expect(screen.getByTestId("add-score")).toHaveTextContent("Add");
+    expect(screen.getByTestId("add-score")).toBeDisabled();
+    expect(screen.getByTestId("add-score-summary")).toHaveTextContent(
+      "8 points · 1 card",
+    );
+
+    finishRescore();
+
+    expect(await screen.findByTestId("score-Beth")).toHaveTextContent("8");
   });
 
   it("disables the buttons while adding, and keeps the sheet and hand if adding fails", async () => {

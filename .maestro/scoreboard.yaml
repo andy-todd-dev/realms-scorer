@@ -56,16 +56,19 @@ appId: dev.andytodd.realmsscorer
 - assertNotVisible:
     id: scoreboard-panel
 
-# Cai's hand: Knights, 20. Armies are at the top of the grid, so scroll back up to them.
+# Cai's hand: King alone, 8 with no Army for its bonus. The grid is still at the Leaders.
 - scrollUntilVisible:
     element:
-      id: card-tile-knights
-    direction: UP
+      id: card-tile-king
+    direction: DOWN
     centerElement: true
 - tapOn:
-    id: card-tile-knights
+    id: card-tile-king
+- assertVisible:
+    id: hand-score
+    text: "8"
 
-# Adding from the breakdown goes back to the cards, with Cai on top.
+# Adding from the breakdown goes back to the cards, with Cai below Beth.
 - tapOn:
     id: show-breakdown
 - tapOn:
@@ -81,11 +84,11 @@ appId: dev.andytodd.realmsscorer
     id: add-score
 - assertVisible:
     id: score-Cai
-    text: "20"
+    text: "8"
 - assertVisible:
-    id: scoreboard-entry-Beth
+    id: scoreboard-entry-Cai
     below:
-      id: scoreboard-entry-Cai
+      id: scoreboard-entry-Beth
 
 # Beth's saved hand opens read-only, and back returns to the panel.
 - tapOn:
@@ -93,7 +96,7 @@ appId: dev.andytodd.realmsscorer
 - assertVisible:
     id: breakdown-title
     text: "Beth’s hand"
-- assertVisible: "2nd on the scoreboard"
+- assertVisible: "1st on the scoreboard"
 - assertVisible:
     id: breakdown-total
     text: "14"
