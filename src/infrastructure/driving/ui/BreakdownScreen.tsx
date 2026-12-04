@@ -1,19 +1,26 @@
 import ChevronLeft from "lucide-react-native/icons/chevron-left";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
+import Trophy from "lucide-react-native/icons/trophy";
 import X from "lucide-react-native/icons/x";
-import { useEffect, useRef } from "react";
+import { ReactNode, useCallback, useEffect, useRef } from "react";
 import { BackHandler, ScrollView } from "react-native";
 import { useAppSelector } from "../state/hooks";
-import { cardRevealRequested, screenOpened } from "./navigation";
+import {
+  addSheetOpened,
+  cardRevealRequested,
+  playerHandClosed,
+  screenOpened,
+} from "./navigation";
 import { useNavigation } from "./NavigationProvider";
 import {
   BreakdownRow,
   selectBreakdown,
   selectHandProgress,
+  selectPlayerHand,
   selectScore,
 } from "../state/selectors";
 import { Box } from "./gluestack/box";
-import { Button, ButtonIcon } from "./gluestack/button";
+import { Button, ButtonIcon, ButtonText } from "./gluestack/button";
 import { Divider } from "./gluestack/divider";
 import { Heading } from "./gluestack/heading";
 import { HStack } from "./gluestack/hstack";
@@ -24,6 +31,7 @@ import { VStack } from "./gluestack/vstack";
 import { CardChip } from "./CardChip";
 import { RowBadge } from "./RowBadge";
 import { describeBlankReason, describeScoreLine } from "./score-wording";
+import { placeText } from "./scoreboard-wording";
 import { Screen } from "./Screen";
 import { useUseCases } from "./UseCasesProvider";
 import { StripedFill } from "./StripedFill";
@@ -39,14 +47,22 @@ function FigureLine({
   value,
   valueClassName,
   struck = false,
+  readOnly,
 }: {
   label: string;
   value: string;
   valueClassName: string;
   struck?: boolean;
+  readOnly: boolean;
 }) {
   return (
-    <HStack className="justify-between gap-3 pr-13.5 pl-5">
+    <HStack
+      className={
+        readOnly
+          ? "justify-between gap-3 pr-2.5 pl-5"
+          : "justify-between gap-3 pr-13.5 pl-5"
+      }
+    >
       <Text
         size="sm"
         // Long reasons wrap rather than push the value off the row.
@@ -71,7 +87,13 @@ function FigureLine({
   );
 }
 
-function CardFigures({ row }: { row: BreakdownRow }) {
+function CardFigures({
+  row,
+  readOnly,
+}: {
+  row: BreakdownRow;
+  readOnly: boolean;
+}) {
   const { blanked, blankReason, figures } = row;
 
   if (!figures) {
@@ -86,12 +108,17 @@ function CardFigures({ row }: { row: BreakdownRow }) {
         value={figures.base}
         valueClassName="text-subtle-foreground"
         struck={blanked}
+        readOnly={readOnly}
       />
       {blanked && blankReason && (
         <Text
           testID={`blank-reason-${row.id}`}
           size="sm"
-          className="pr-13.5 pl-5 text-foreground"
+          className={
+            readOnly
+              ? "pr-2.5 pl-5 text-foreground"
+              : "pr-13.5 pl-5 text-foreground"
+          }
         >
           {describeBlankReason(blankReason)}
         </Text>
@@ -105,6 +132,7 @@ function CardFigures({ row }: { row: BreakdownRow }) {
             valueClassName={
               line.ability === "bonus" ? "text-success" : "text-destructive"
             }
+            readOnly={readOnly}
           />
         ))}
     </>
@@ -115,9 +143,11 @@ function CardFigures({ row }: { row: BreakdownRow }) {
 function ChoseLine({
   row,
   onGoToCard,
+  readOnly,
 }: {
   row: BreakdownRow;
   onGoToCard: (cardId: string) => void;
+  readOnly: boolean;
 }) {
   const { chosen, chosenSuit } = row;
 
@@ -126,7 +156,13 @@ function ChoseLine({
   }
 
   return (
-    <HStack className="flex-wrap items-center gap-1.5 pr-13.5 pl-5">
+    <HStack
+      className={
+        readOnly
+          ? "flex-wrap items-center gap-1.5 pr-2.5 pl-5"
+          : "flex-wrap items-center gap-1.5 pr-13.5 pl-5"
+      }
+    >
       <Text size="sm" className="text-subtle-foreground">
         Chose
       </Text>
@@ -151,22 +187,126 @@ function ChoseLine({
   );
 }
 
-function rowClassName({ blanked, choicePending }: BreakdownRow): string {
+// Without a remove button, the total sits nearer the row's edge.
+function rowClassName(
+  { blanked, choicePending }: BreakdownRow,
+  readOnly: boolean,
+): string {
   if (blanked) {
-    return "gap-1.5 overflow-hidden rounded-2xl border-[1.5px] border-dashed border-border-strong pt-1 pr-1 pb-3 pl-3.5";
+    return readOnly
+      ? "gap-1.5 overflow-hidden rounded-2xl border-[1.5px] border-dashed border-border-strong pt-1 pr-3.5 pb-3 pl-3.5"
+      : "gap-1.5 overflow-hidden rounded-2xl border-[1.5px] border-dashed border-border-strong pt-1 pr-1 pb-3 pl-3.5";
   }
 
-  return choicePending
-    ? "gap-1.5 rounded-2xl border-[1.5px] border-warning bg-warning-muted pt-1 pr-1 pb-3 pl-3.5"
+  if (choicePending) {
+    return readOnly
+      ? "gap-1.5 rounded-2xl border-[1.5px] border-warning bg-warning-muted pt-1 pr-3.5 pb-3 pl-3.5"
+      : "gap-1.5 rounded-2xl border-[1.5px] border-warning bg-warning-muted pt-1 pr-1 pb-3 pl-3.5";
+  }
+
+  return readOnly
+    ? "gap-1.5 rounded-2xl border-[1.5px] border-transparent bg-muted pt-1 pr-3.5 pb-3 pl-3.5"
     : "gap-1.5 rounded-2xl border-[1.5px] border-transparent bg-muted pt-1 pr-1 pb-3 pl-3.5";
 }
 
+// Back returns to the screen the breakdown was opened from, on the hardware button as on the header's.
+function useBackButton(onBack: () => void) {
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      () => {
+        onBack();
+        return true;
+      },
+    );
+
+    return () => subscription.remove();
+  }, [onBack]);
+}
+
+// The live hand's breakdown, where cards can be removed and the hand added to the scoreboard.
 export function BreakdownScreen() {
-  const { removeCardFromHand } = useUseCases();
   const { navigate } = useNavigation();
   const { rows } = useAppSelector(selectBreakdown);
   const { breakdownWarning } = useAppSelector(selectHandProgress);
   const score = useAppSelector(selectScore) ?? NO_VALUE;
+  const back = useCallback(() => navigate(screenOpened("home")), [navigate]);
+
+  useBackButton(back);
+
+  return (
+    <BreakdownView
+      title="Score breakdown"
+      subtitle={null}
+      back={{ testID: "back-to-cards", label: "Back to cards", onPress: back }}
+      rows={rows}
+      warning={breakdownWarning}
+      total={score}
+      readOnly={false}
+    >
+      <Button
+        testID="add-to-scoreboard"
+        onPress={() => navigate(addSheetOpened())}
+        className="mt-2.5 -ml-1 min-h-12 gap-2"
+      >
+        <ButtonIcon as={Trophy} className="h-4.5 w-4.5" />
+        <ButtonText>Add to scoreboard</ButtonText>
+      </Button>
+    </BreakdownView>
+  );
+}
+
+// A player's hand as it was added to the scoreboard, read-only. Back returns to the panel it was opened from.
+export function PlayerHandScreen({ player }: { player: string }) {
+  const { navigate } = useNavigation();
+  const hand = useAppSelector((state) => selectPlayerHand(state, player));
+  const back = useCallback(() => navigate(playerHandClosed()), [navigate]);
+
+  useBackButton(back);
+
+  if (!hand) {
+    return null;
+  }
+
+  return (
+    <BreakdownView
+      title={`${player}’s hand`}
+      subtitle={placeText(hand.rank, hand.tied)}
+      back={{
+        testID: "back-to-scoreboard",
+        label: "Back to scoreboard",
+        onPress: back,
+      }}
+      rows={hand.breakdown.rows}
+      warning={null}
+      total={hand.total}
+      readOnly
+    />
+  );
+}
+
+function BreakdownView({
+  title,
+  subtitle,
+  back,
+  rows,
+  warning,
+  total,
+  readOnly,
+  children,
+}: {
+  title: string;
+  subtitle: string | null;
+  back: { testID: string; label: string; onPress: () => void };
+  rows: readonly BreakdownRow[];
+  warning: string | null;
+  total: string | number;
+  readOnly: boolean;
+  // Below the total, for the live hand's actions.
+  children?: ReactNode;
+}) {
+  const { removeCardFromHand } = useUseCases();
+  const { navigate } = useNavigation();
   const scrollRef = useRef<ScrollView>(null);
   // Where each card's row starts in the list, so a card chip can scroll to it.
   const rowOffsets = useRef(new Map<string, number>());
@@ -179,38 +319,36 @@ export function BreakdownScreen() {
     }
   };
 
-  useEffect(() => {
-    const subscription = BackHandler.addEventListener(
-      "hardwareBackPress",
-      () => {
-        navigate(screenOpened("home"));
-        return true;
-      },
-    );
-
-    return () => subscription.remove();
-  }, [navigate]);
-
   return (
     <Screen>
       <HStack className="items-center gap-1 px-3 pt-4 pb-1">
         <Button
-          testID="back-to-cards"
-          accessibilityLabel="Back to cards"
+          testID={back.testID}
+          accessibilityLabel={back.label}
           variant="ghost"
           size="icon"
-          onPress={() => navigate(screenOpened("home"))}
+          onPress={back.onPress}
         >
           <ButtonIcon as={ChevronLeft} className="h-5.5 w-5.5" />
         </Button>
-        <Heading
-          testID="breakdown-title"
-          size="xl"
-          accessibilityRole="header"
-          className="flex-1"
-        >
-          Score breakdown
-        </Heading>
+        <VStack className="flex-1">
+          <Heading
+            testID="breakdown-title"
+            size="xl"
+            accessibilityRole="header"
+          >
+            {title}
+          </Heading>
+          {subtitle !== null && (
+            <Text
+              testID="breakdown-subtitle"
+              size="sm"
+              className="text-muted-foreground"
+            >
+              {subtitle}
+            </Text>
+          )}
+        </VStack>
       </HStack>
 
       <ScrollView
@@ -226,10 +364,10 @@ export function BreakdownScreen() {
             onLayout={(event) =>
               rowOffsets.current.set(row.id, event.nativeEvent.layout.y)
             }
-            className={rowClassName(row)}
+            className={rowClassName(row, readOnly)}
           >
             {row.blanked && <StripedFill />}
-            <HStack className="items-center gap-2.5">
+            <HStack className="min-h-11 items-center gap-2.5">
               <SuitDot suit={row.suit} />
               <HStack className="flex-1 flex-wrap items-center gap-x-1.5">
                 <Text
@@ -267,27 +405,28 @@ export function BreakdownScreen() {
               >
                 {row.figures?.total ?? NO_VALUE}
               </Text>
-              {row.addedByName === null ? (
-                <Button
-                  testID={`remove-card-${row.id}`}
-                  accessibilityLabel={`Remove ${row.name} from hand`}
-                  variant="ghost"
-                  size="icon"
-                  // A failed removal leaves the hand as it was.
-                  onPress={() =>
-                    removeCardFromHand.execute(row.id).catch(() => undefined)
-                  }
-                >
-                  <ButtonIcon as={X} className="h-4.5 w-4.5 text-icon" />
-                </Button>
-              ) : (
-                // Keeps the total lined up with the rows that have a remove button. The card is changed through its chooser's choice.
-                <Box className="h-11 w-11" />
-              )}
+              {!readOnly &&
+                (row.addedByName === null ? (
+                  <Button
+                    testID={`remove-card-${row.id}`}
+                    accessibilityLabel={`Remove ${row.name} from hand`}
+                    variant="ghost"
+                    size="icon"
+                    // A failed removal leaves the hand as it was.
+                    onPress={() =>
+                      removeCardFromHand.execute(row.id).catch(() => undefined)
+                    }
+                  >
+                    <ButtonIcon as={X} className="h-4.5 w-4.5 text-icon" />
+                  </Button>
+                ) : (
+                  // Keeps the total lined up with the rows that have a remove button. The card is changed through its chooser's choice.
+                  <Box className="h-11 w-11" />
+                ))}
             </HStack>
-            <ChoseLine row={row} onGoToCard={goToCard} />
-            <CardFigures row={row} />
-            {row.choicePending && (
+            <ChoseLine row={row} onGoToCard={goToCard} readOnly={readOnly} />
+            <CardFigures row={row} readOnly={readOnly} />
+            {row.choicePending && !readOnly && (
               <Pressable
                 testID={`choice-needed-${row.id}`}
                 accessibilityRole="button"
@@ -312,13 +451,13 @@ export function BreakdownScreen() {
 
       <Divider />
       <VStack className="gap-0.5 px-5 pt-3 pb-4">
-        {breakdownWarning && (
+        {warning && (
           <Text
             testID="breakdown-warning"
             size="sm"
             className="font-body-semibold text-warning-foreground"
           >
-            {breakdownWarning}
+            {warning}
           </Text>
         )}
         <HStack className="items-baseline justify-between">
@@ -332,9 +471,10 @@ export function BreakdownScreen() {
             testID="breakdown-total"
             className="font-heading text-4xl text-primary"
           >
-            {score}
+            {total}
           </Text>
         </HStack>
+        {children}
       </VStack>
     </Screen>
   );

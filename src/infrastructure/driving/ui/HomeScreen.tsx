@@ -30,6 +30,7 @@ import { VStack } from "./gluestack/vstack";
 import { Screen } from "./Screen";
 import { ScanSheet } from "./ScanSheet";
 import { ScoreBar } from "./ScoreBar";
+import { ScoreboardStrip } from "./ScoreboardStrip";
 import { SuitDot } from "./SuitDot";
 import { SUITS } from "./theme";
 import { useHideOnScroll } from "./useHideOnScroll";
@@ -59,6 +60,7 @@ export function HomeScreen() {
           </Animated.View>
         </View>
       </View>
+      <ScoreboardStrip />
       <ScoreBar />
       <ChoiceSheet />
       <ScanSheet />

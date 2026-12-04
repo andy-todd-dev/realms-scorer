@@ -24,6 +24,7 @@ Flows:
 
 - **Manual:** Home (tap cards; score updates live) → "Breakdown" → Breakdown screen.
 - **Scan:** Home → Scan → Check → Home (cards already selected, score shown) → Breakdown if wanted.
+- **Scoreboard:** Home or Breakdown → Add → name → Home, with the scoreboard panel open on the new entry and the hand cleared for the next player. From the panel, a player's row opens their saved hand, read-only. See "Scoreboard" below.
 
 There is no separate "hand" screen. An earlier version had one, but every visit led straight on to Scan or the picker, so it was a wasted step. On the home screen the hand is shown by the selected tiles and the progress pips; the full hand by name is on the breakdown, which lists every card anyway.
 
@@ -144,6 +145,31 @@ Every card row has a header (suit dot, name, suit, optional badge, the card's to
 Showing both ends of a choice (the "Chose" chip on the chooser and the struck-through, attributed line on the target) lets a player check the maths from either card.
 
 - The scoring engine should produce this breakdown as structured data (per card: base, a list of modifiers with amount and reason, blanked flag), not just a total, so the UI can render it directly.
+
+### Scoreboard
+
+One game at a time, with the phone passed round: each player scores their hand and adds it under their name. The design is on the "Scoreboard — pull-up game strip" row of the Realms Scorer design artifact; the mockup files here predate it.
+
+- **Held in memory only,** so restarting the app clears the game. Recent player names (the "Recent players" chips in the design) are left for later, as is the line "Player names stay in your recent list" in the Clear dialog.
+- **Strip:** between the grid and the score bar, always shown, even before the first score. It reads as a tab pulled up from the bottom: `mx-3`, rounded top corners only, `scoreboard` background, a `scoreboard-border` border without a bottom edge, and a small drag handle. Left to right: the trophy (gold), "Scoreboard" in `font-heading` `accent-foreground`, a count badge (`scoreboard-badge`) once there are scores, a gold-outlined **+ Add** pill, and a chevron-up. With an empty hand, Add is dashed and disabled in `scoreboard-muted-foreground`. Tapping the strip or the chevron opens the panel. Its accessibility label says who leads: "Scoreboard, 3 players, Beth leads with 142. Open scoreboard", or "Beth and Cai share the lead on 118".
+- **Panel:** a sheet over the cards, nearly full height, with the strip's styling as its header plus Add and a chevron-down ("Back to your hand").
+  - Players are listed highest first, on `raised` rows. First place shows the trophy instead of a number, with its score in gold.
+  - Equal scores share a place: "=2" in the rank column, and "Tied for 2nd" under the name. Ties keep the order the scores were added in. The rules have no tie-break, so the app doesn't invent one.
+  - Each row opens that player's hand, and has an × to remove the score. The list ends with "Tap a player to see their hand" and a **Clear** button.
+  - Empty: "No scores yet. Score a hand, then tap Add."
+  - Straight after an add, the new row is highlighted (`accent` background, `primary` border, "Just added") and a **Score the next player** button closes the panel. The highlight goes when the panel closes.
+- **Add sheet:** opened from Add on the strip or the panel, or **Add to scoreboard** on the breakdown's footer.
+  - It shows "142 points · 7 cards" and a player name field.
+  - A choice still to make never blocks adding. It brings a warning instead: "Shapeshifter has no choice yet, so it scores 0. You can still add this score."
+  - Names match ignoring case and surrounding spaces. A name already on the board turns the field's border to `warning` and says "Cai is already in the current game with 118. Adding to it replaces that score."
+  - Buttons: **Add** on an empty board. Otherwise **Add to current game**, or **Replace Cai's score**, plus a quieter outlined **Start new game (clears N scores)**. Both stay disabled until a name is typed.
+  - Adding clears the hand and returns to the cards with the panel open. If adding fails, the sheet stays open with the name and the hand, and says so.
+- **A player's hand:** the breakdown, read-only. The title is "Beth's hand", with "2nd on the scoreboard" or "Tied for 2nd on the scoreboard" underneath. It has no remove buttons, no "Choose on the cards screen" link, no Add and no footer warning. Back returns to the panel. The hand and score are saved as they were when added, so the breakdown never changes afterwards.
+- **Confirm dialogs** for the two changes that can't be undone:
+  - "Clear the scoreboard?" / "This removes all 3 scores, ready for a new game." / Cancel and **Clear**.
+  - "Remove Cai's score?" / "Cai scored 118. You can add their hand again from the breakdown." / Cancel and **Remove**.
+
+  The dialog sits on `raised`. The destructive button has a `destructive` border, a `destructive-muted` fill and `destructive-foreground` text. Cancel is a plain text button.
 
 ## Visual decisions
 
@@ -288,12 +314,15 @@ Keep a `SUIT_COLOR_CLASS` map in code (`{ army: 'bg-suit-army', … }`) rather t
 | Grid tiles                                     | `Pressable` with `accessibilityRole="checkbox"` and `accessibilityState={{ checked }}`                                                                       |
 | Scan candidates                                | `RadioGroup` → `Radio`, `RadioIndicator`, `RadioIcon`, `RadioLabel`                                                                                          |
 | Dividers above bottom bars                     | `Divider`                                                                                                                                                    |
+| Scoreboard panel, add-to-scoreboard sheet      | `Actionsheet`, the add sheet inside a `KeyboardAvoidingView` so it rises with the keyboard                                                                   |
+| Player name field                              | `Input` with `InputField`                                                                                                                                    |
+| Clear / remove-score confirmation              | `AlertDialog`                                                                                                                                                |
 | Icons                                          | `Icon` with `lucide-react-native` (see below)                                                                                                                |
 | Camera                                         | `CameraView` from `expo-camera`, with detection boxes as absolutely positioned `Box`es                                                                       |
 
 Button styles are described rather than given as exact prop values: use the `variant` / `action` / `size` options defined in the v5 `Button` the CLI adds to `components/ui/button`, since that file is the reference for its API.
 
-Icons used, by lucide name: `ChevronLeft` (back), `ChevronRight` (show breakdown), `RotateCcw` (clear hand), `Camera` (scan), `X` (close / remove card), `ZapOff` (flash), `Image` (photos), `Check` (selected / matched), `CircleAlert` (not sure).
+Icons used, by lucide name: `ChevronLeft` (back), `ChevronRight` (show breakdown), `RotateCcw` (clear hand), `Camera` (scan), `X` (close / remove card), `ZapOff` (flash), `Image` (photos), `Check` (selected / matched), `CircleAlert` (not sure), `Trophy` (scoreboard, first place), `Plus` (add to scoreboard), `ChevronUp` / `ChevronDown` (open / close the scoreboard).
 
 ### Translating the mockup CSS
 
@@ -312,6 +341,6 @@ Icons used, by lucide name: `ChevronLeft` (back), `ChevronRight` (show breakdown
 
 ## Open questions
 
-- Should the app keep a history of scored hands, or only the current one?
-- Multiplayer scoring (several players' hands at the end of a game) isn't designed yet.
+- Should the scoreboard survive restarting the app, and should finished games be kept as a history? Today it holds one game, in memory.
+- Recent player names, to pick from when adding a score, are designed but not built.
 - Which recognition approach to use: on-device text recognition (offline, free, needs a development build) or a cloud service (simpler, better on angled cards, small cost per scan).
