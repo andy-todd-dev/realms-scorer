@@ -44,7 +44,8 @@ Publish a GitHub release whose tag is the version, such as `0.3.0` (a leading `v
 `npm run icons` (`scripts/make-icons.mjs`) makes the launcher icons in `assets/images/` and the Play Store icon in `design/store/` from `design/icon/source.jpg`, and the launch splash image from `design/icon/splash-source.jpg`. It scales the artwork to fit inside what Android shows of each and writes `design/icon/preview.png`, showing the launcher icon masked at full size and at 48px, and the splash image in the circle Android 12+ shows it in. Check the preview after changing the artwork.
 
 - Each source must be square, on one solid colour. The script fails on a painted transparency checkerboard. It warns unless those colours match `ICON_BACKGROUND` (the adaptive icon background) and `SPLASH_BACKGROUND` (the splash screen) in `app.config.ts`. Keep the splash dark like the app, so launching doesn't flash.
-- Upload `design/store/play-store-icon.png` in Play Console under Store listing. EAS submit doesn't send it.
+- It also scales `design/store/feature-graphic-source.jpg` to `design/store/feature-graphic.png`, the 1024×500 Play feature graphic, trimming any excess equally from both sides. Keep important content away from its edges.
+- Upload `design/store/play-store-icon.png` and `design/store/feature-graphic.png` in Play Console under Store listing. EAS submit doesn't send them.
 - `android/` only picks up icon or splash changes after `npx expo prebuild -p android --clean`. EAS builds run prebuild themselves.
 
 ## Formatting
