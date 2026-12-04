@@ -1,0 +1,122 @@
+appId: dev.andytodd.realmsscorer
+---
+- runFlow: subflows/open-app.yaml
+
+# The long wait covers Metro's first bundle on debug builds.
+- extendedWaitUntil:
+    visible:
+      id: card-grid
+    timeout: 60000
+
+# The strip shows before the first score, with nothing to add yet, and opens on an empty board.
+- assertVisible:
+    id: strip-add-score
+    enabled: false
+- tapOn:
+    id: open-scoreboard
+- assertVisible: "No scores yet. Score a hand, then tap Add."
+- tapOn:
+    id: close-scoreboard
+- assertNotVisible:
+    id: scoreboard-panel
+
+# Beth's hand: King and Queen, 14 with no Army for their bonuses. Centring keeps the tiles clear of the strip.
+- scrollUntilVisible:
+    element:
+      id: card-tile-king
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: card-tile-king
+- tapOn:
+    id: card-tile-queen
+- assertVisible:
+    id: hand-score
+    text: "14"
+
+# Adding from the strip, through the real use case and store, clears the hand and opens the panel on Beth.
+- tapOn:
+    id: strip-add-score
+- assertVisible: "14 points · 2 cards"
+- tapOn:
+    id: player-name
+- inputText: "Beth"
+- hideKeyboard
+- tapOn:
+    id: add-score
+- assertVisible:
+    id: score-Beth
+    text: "14"
+- assertVisible: "Just added"
+- assertVisible:
+    id: hand-score
+    text: "0"
+- tapOn:
+    id: score-next-player
+- assertNotVisible:
+    id: scoreboard-panel
+
+# Cai's hand: Knights, 20. Armies are at the top of the grid, so scroll back up to them.
+- scrollUntilVisible:
+    element:
+      id: card-tile-knights
+    direction: UP
+    centerElement: true
+- tapOn:
+    id: card-tile-knights
+
+# Adding from the breakdown goes back to the cards, with Cai on top.
+- tapOn:
+    id: show-breakdown
+- tapOn:
+    id: add-to-scoreboard
+- tapOn:
+    id: player-name
+- inputText: "Cai"
+- hideKeyboard
+- assertVisible:
+    id: add-score
+    text: "Add to current game"
+- tapOn:
+    id: add-score
+- assertVisible:
+    id: score-Cai
+    text: "20"
+- assertVisible:
+    id: scoreboard-entry-Beth
+    below:
+      id: scoreboard-entry-Cai
+
+# Beth's saved hand opens read-only, and back returns to the panel.
+- tapOn:
+    id: open-player-Beth
+- assertVisible:
+    id: breakdown-title
+    text: "Beth’s hand"
+- assertVisible: "2nd on the scoreboard"
+- assertVisible:
+    id: breakdown-total
+    text: "14"
+- assertNotVisible:
+    id: remove-card-king
+- tapOn:
+    id: back-to-scoreboard
+- assertVisible:
+    id: scoreboard-panel
+
+# Removing Beth's score asks first.
+- tapOn:
+    id: remove-score-Beth
+- assertVisible: "Remove Beth’s score?"
+- tapOn:
+    id: confirm-action
+- assertNotVisible:
+    id: scoreboard-entry-Beth
+
+# Clearing asks first too, and leaves an empty board for a new game.
+- tapOn:
+    id: clear-scoreboard
+- assertVisible: "Clear the scoreboard?"
+- tapOn:
+    id: confirm-action
+- assertVisible: "No scores yet. Score a hand, then tap Add."

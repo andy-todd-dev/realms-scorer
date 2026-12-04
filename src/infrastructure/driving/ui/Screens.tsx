@@ -2,17 +2,19 @@ import { useEffect } from "react";
 import { StatusBar, View } from "react-native";
 import { useAppSelector } from "../state/hooks";
 import { selectHand } from "../state/selectors";
-import { BreakdownScreen } from "./BreakdownScreen";
+import { AddToScoreboardSheet } from "./AddToScoreboardSheet";
+import { BreakdownScreen, PlayerHandScreen } from "./BreakdownScreen";
 import { HomeScreen } from "./HomeScreen";
 import { useNavigation, useNavigationFollowsHand } from "./NavigationProvider";
 import { ScanProgress } from "./ScanProgress";
 import { ScanReviewScreen } from "./ScanReviewScreen";
+import { ScoreboardPanel } from "./ScoreboardPanel";
 import { useScan } from "./ScanProvider";
 import { useUseCases } from "./UseCasesProvider";
 
 export function Screens() {
   const { loadAppInfo, loadVariant } = useUseCases();
-  const { screen } = useNavigation().navigation;
+  const { screen, playerHandFor } = useNavigation().navigation;
   const hand = useAppSelector(selectHand);
   // A scan being checked shows over whichever screen it started from, and leaves it as it was.
   const reviewingScan = useScan().scan.status === "review";
@@ -35,6 +37,12 @@ export function Screens() {
         <HomeScreen />
       </View>
       {screen === "breakdown" && !reviewingScan && <BreakdownScreen />}
+      {screen === "playerHand" && playerHandFor !== null && !reviewingScan && (
+        <PlayerHandScreen player={playerHandFor} />
+      )}
+      {/* Over whichever screen opened them: the add sheet opens from the breakdown as well as the cards. */}
+      <ScoreboardPanel />
+      <AddToScoreboardSheet />
       {reviewingScan && <ScanReviewScreen />}
       <ScanProgress />
     </>
