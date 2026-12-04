@@ -193,29 +193,36 @@ Values are space-separated RGB channels, set per scheme and exposed as utilities
 
 **App-specific tokens** (add alongside the semantic ones, same format):
 
-| Token                | Hex       | RGB           | Used for                                             |
-| -------------------- | --------- | ------------- | ---------------------------------------------------- |
-| `primary-pressed`    | `#F0CD82` | `240 205 130` | Pressed / hover state of primary                     |
-| `subtle-foreground`  | `#C9CED8` | `201 206 216` | Secondary text: explanations, sub-totals             |
-| `icon`               | `#8D95A3` | `141 149 163` | Decorative icons only (too low-contrast for text)    |
-| `border-strong`      | `#4A5262` | `74 82 98`    | Unselected radio rings, empty progress pips (dashed) |
-| `warning`            | `#F08A5D` | `240 138 93`  | Warning border, uncertain scan outlines              |
-| `warning-muted`      | `#2A1F1A` | `42 31 26`    | "Not sure about this card" panel background          |
-| `warning-foreground` | `#F8B596` | `248 181 150` | Warning text                                         |
-| `success`            | `#9DD49A` | `157 212 154` | Bonuses, matched-card ticks                          |
-| `camera`             | `#0B0D12` | `11 13 18`    | Camera screen background                             |
-| `suit-army`          | `#000000` | `0 0 0`       | Black                                                |
-| `suit-artifact`      | `#E67E22` | `230 126 34`  | Orange                                               |
-| `suit-beast`         | `#1E7B3A` | `30 123 58`   | Green                                                |
-| `suit-flame`         | `#D93636` | `217 54 54`   | Red                                                  |
-| `suit-flood`         | `#1F4FA8` | `31 79 168`   | Dark blue                                            |
-| `suit-land`          | `#8B5A2B` | `139 90 43`   | Brown                                                |
-| `suit-leader`        | `#8E44C9` | `142 68 201`  | Purple                                               |
-| `suit-weapon`        | `#B4B8BE` | `180 184 190` | Grey                                                 |
-| `suit-weather`       | `#7CC4EE` | `124 196 238` | Light blue                                           |
-| `suit-wild`          | `#E6E8EA` | `230 232 234` | White                                                |
-| `suit-wizard`        | `#EE7FB8` | `238 127 184` | Pink                                                 |
-| `suit-dot-ring`      | `#8D95A3` | `141 149 163` | 1px ring round every suit dot                        |
+| Token                         | Hex       | RGB           | Used for                                                            |
+| ----------------------------- | --------- | ------------- | ------------------------------------------------------------------- |
+| `primary-pressed`             | `#F0CD82` | `240 205 130` | Pressed / hover state of primary                                    |
+| `subtle-foreground`           | `#C9CED8` | `201 206 216` | Secondary text: explanations, sub-totals                            |
+| `icon`                        | `#8D95A3` | `141 149 163` | Decorative icons only (too low-contrast for text)                   |
+| `border-strong`               | `#4A5262` | `74 82 98`    | Unselected radio rings, empty progress pips (dashed)                |
+| `warning`                     | `#F08A5D` | `240 138 93`  | Warning border, uncertain scan outlines                             |
+| `warning-muted`               | `#2A1F1A` | `42 31 26`    | "Not sure about this card" panel background                         |
+| `warning-foreground`          | `#F8B596` | `248 181 150` | Warning text                                                        |
+| `success`                     | `#9DD49A` | `157 212 154` | Bonuses, matched-card ticks                                         |
+| `camera`                      | `#0B0D12` | `11 13 18`    | Camera screen background                                            |
+| `destructive-muted`           | `#3A1F22` | `58 31 34`    | Destructive confirm button background (with a `destructive` border) |
+| `destructive-foreground`      | `#FFB3B3` | `255 179 179` | Destructive confirm button text                                     |
+| `raised`                      | `#262D3B` | `38 45 59`    | Scoreboard rows and confirm dialogs, raised above a `popover` sheet |
+| `scoreboard`                  | `#2A2519` | `42 37 25`    | Scoreboard strip and the top of its panel                           |
+| `scoreboard-border`           | `#6B5A33` | `107 90 51`   | Scoreboard strip border, drag handle, disabled Add outline          |
+| `scoreboard-badge`            | `#4A3D22` | `74 61 34`    | Player-count badge on the scoreboard strip                          |
+| `scoreboard-muted-foreground` | `#A99A74` | `169 154 116` | Disabled Add text on the scoreboard strip                           |
+| `suit-army`                   | `#000000` | `0 0 0`       | Black                                                               |
+| `suit-artifact`               | `#E67E22` | `230 126 34`  | Orange                                                              |
+| `suit-beast`                  | `#1E7B3A` | `30 123 58`   | Green                                                               |
+| `suit-flame`                  | `#D93636` | `217 54 54`   | Red                                                                 |
+| `suit-flood`                  | `#1F4FA8` | `31 79 168`   | Dark blue                                                           |
+| `suit-land`                   | `#8B5A2B` | `139 90 43`   | Brown                                                               |
+| `suit-leader`                 | `#8E44C9` | `142 68 201`  | Purple                                                              |
+| `suit-weapon`                 | `#B4B8BE` | `180 184 190` | Grey                                                                |
+| `suit-weather`                | `#7CC4EE` | `124 196 238` | Light blue                                                          |
+| `suit-wild`                   | `#E6E8EA` | `230 232 234` | White                                                               |
+| `suit-wizard`                 | `#EE7FB8` | `238 127 184` | Pink                                                                |
+| `suit-dot-ring`               | `#8D95A3` | `141 149 163` | 1px ring round every suit dot                                       |
 
 Sketch of the additions in `global.css` (match the exact variable naming the CLI generated for the semantic tokens):
 
