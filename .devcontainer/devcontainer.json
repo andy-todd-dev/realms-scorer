@@ -2,7 +2,7 @@
   "name": "realms-scorer",
   "image": "mcr.microsoft.com/devcontainers/base:2-trixie",
   "features": {
-    "ghcr.io/devcontainers/features/node:2": {
+    "ghcr.io/devcontainers/features/node:2.1.2": {
       "version": "26.13.0"
     },
     "ghcr.io/anthropics/devcontainer-features/claude-code:1": {},
@@ -40,5 +40,10 @@
       "extensions": ["esbenp.prettier-vscode"]
     }
   },
+  "runArgs": [
+    "--device-cgroup-rule=c 189:* rmw",
+    "-v",
+    "/dev/bus/usb:/dev/bus/usb"
+  ],
   "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.claude /home/vscode/.gradle /home/vscode/.android /usr/local/android"
 }
