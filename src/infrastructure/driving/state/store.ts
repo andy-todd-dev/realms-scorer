@@ -4,6 +4,7 @@ import { appInfoReducer } from "./app-info-slice";
 import { handReducer } from "./hand-slice";
 import { loadedVariantReducer } from "./loaded-variant-slice";
 import { scoreReducer } from "./score-slice";
+import { scoreboardReducer } from "./scoreboard-slice";
 
 function createReducer(variantId: VariantId) {
   return combineReducers({
@@ -11,6 +12,7 @@ function createReducer(variantId: VariantId) {
     hand: handReducer,
     loadedVariant: loadedVariantReducer,
     score: scoreReducer,
+    scoreboard: scoreboardReducer,
     // The variant the player is playing, which the app starts with. Nothing changes it until there is a way to pick another.
     variant: (state: VariantId = variantId) => state,
   });
