@@ -11,6 +11,10 @@
 // - assets/images/splash-icon.png    Android 12+ launch splash image
 // - design/store/play-store-icon.png 512×512 icon to upload in Play Console
 // - design/icon/preview.png          launcher masks, large and at 48px, then the splash circle
+//
+// It also scales design/store/feature-graphic-source.jpg to cover 1024×500, trimming any
+// excess equally from both sides, as design/store/feature-graphic.png: the Play Store
+// feature graphic, a 24-bit PNG without alpha.
 
 import { Buffer } from "node:buffer";
 import { readFileSync, statSync } from "node:fs";
@@ -18,6 +22,8 @@ import sharp from "sharp";
 
 const ICON_SOURCE = "design/icon/source.jpg";
 const SPLASH_SOURCE = "design/icon/splash-source.jpg";
+const FEATURE_SOURCE = "design/store/feature-graphic-source.jpg";
+const FEATURE_GRAPHIC = "design/store/feature-graphic.png";
 const SIZE = 1024;
 
 // Adaptive icons are a 108dp canvas, and every launcher mask keeps a centred circle of
@@ -33,6 +39,7 @@ const ARTWORK_THRESHOLD = 24;
 // How far edge pixels may vary and still count as one solid background colour.
 const BACKGROUND_TOLERANCE = 6;
 const PLAY_ICON_MAX_BYTES = 1024 * 1024;
+const FEATURE_GRAPHIC_MAX_BYTES = 15 * 1024 * 1024;
 
 const hex = ({ r, g, b }) =>
   "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
@@ -218,11 +225,22 @@ await sharp(square)
   .png()
   .toFile("design/store/play-store-icon.png");
 await preview(adaptive, splash);
+await sharp(FEATURE_SOURCE)
+  .resize(1024, 500, { fit: "cover", position: "centre" })
+  .removeAlpha()
+  .png({ compressionLevel: 9 })
+  .toFile(FEATURE_GRAPHIC);
 
 const playIconBytes = statSync("design/store/play-store-icon.png").size;
 if (playIconBytes > PLAY_ICON_MAX_BYTES) {
   throw new Error(
     `The Play Store icon is ${playIconBytes} bytes; Play allows 1 MB.`,
+  );
+}
+const featureBytes = statSync(FEATURE_GRAPHIC).size;
+if (featureBytes > FEATURE_GRAPHIC_MAX_BYTES) {
+  throw new Error(
+    `The feature graphic is ${featureBytes} bytes; Play allows 15 MB.`,
   );
 }
 
@@ -237,6 +255,7 @@ console.log(
     `${Math.round(splashSource.artwork.radius * splashScale)}px from the centre (visible: ~341px).`,
 );
 console.log(`Play Store icon: ${Math.round(playIconBytes / 1024)} KB.`);
+console.log(`Feature graphic: ${Math.round(featureBytes / 1024)} KB.`);
 console.log(
   "Check design/icon/preview.png for clipping and how it reads at 48px.",
 );
