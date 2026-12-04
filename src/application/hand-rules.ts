@@ -2,6 +2,7 @@ import { Card, CardId } from "../domain/card";
 import { ChoiceRules, withInvalidChoicesDropped } from "../domain/choices";
 import { DeckId } from "../domain/deck";
 import { Hand } from "../domain/hand";
+import { HandScore, scoreHand } from "../domain/score";
 import { Variant, VariantId } from "../domain/variant";
 
 // What the helpers below call. Each use case's own ports declare these too.
@@ -32,6 +33,21 @@ export async function loadHandRules(
     cards,
     rules: { deckCards: deckCards, preScoring: variant.preScoring },
   };
+}
+
+// The hand's score under the variant. Rejects if its cards or the variant can't be loaded.
+export async function scoreHandUnder(
+  catalogs: Catalogs,
+  variantId: VariantId,
+  hand: Hand,
+): Promise<HandScore> {
+  const { cards, rules } = await loadHandRules(
+    catalogs,
+    variantId,
+    hand.cardIds,
+  );
+
+  return scoreHand(cards, hand.choices, rules);
 }
 
 // The hand with any choices that no longer fit it dropped, so that the stored choices stay valid after a change.
