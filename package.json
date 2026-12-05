@@ -5,6 +5,7 @@
     "@expo/html-elements": "^0.12.5",
     "@gluestack-ui/core": "5.0.15",
     "@gluestack-ui/utils": "5.0.6",
+    "@gorhom/bottom-sheet": "^5.2.14",
     "@infinitered/react-native-mlkit-text-recognition": "^5.0.1",
     "@legendapp/motion": "^2.5.3",
     "@reduxjs/toolkit": "^2.13.0",
@@ -27,6 +28,7 @@
     "react-dom": "19.2.3",
     "react-native": "0.86.3",
     "react-native-css": "3.1.0-rc.1",
+    "react-native-gesture-handler": "~2.32.0",
     "react-native-reanimated": "4.5.1",
     "react-native-safe-area-context": "~5.7.0",
     "react-native-svg": "15.15.4",
@@ -91,7 +93,7 @@
       "^constate$": "<rootDir>/node_modules/constate/dist/index.js"
     },
     "transformIgnorePatterns": [
-      "/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/react-native|native-base|standard-navigation|immer|redux|react-redux|redux-thunk|reselect|@reduxjs/toolkit|nativewind|@gluestack-ui|@legendapp|tailwind-variants|constate))",
+      "/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/react-native|native-base|standard-navigation|immer|redux|react-redux|redux-thunk|reselect|@reduxjs/toolkit|nativewind|@gluestack-ui|@legendapp|tailwind-variants|constate|@gorhom))",
       "/node_modules/react-native-reanimated/plugin/",
       "/node_modules/@react-native/babel-preset/"
     ]

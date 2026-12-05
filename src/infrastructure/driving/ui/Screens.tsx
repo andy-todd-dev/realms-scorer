@@ -8,7 +8,6 @@ import { HomeScreen } from "./HomeScreen";
 import { useNavigation, useNavigationFollowsHand } from "./NavigationProvider";
 import { ScanProgress } from "./ScanProgress";
 import { ScanReviewScreen } from "./ScanReviewScreen";
-import { ScoreboardPanel } from "./ScoreboardPanel";
 import { useScan } from "./ScanProvider";
 import { useUseCases } from "./UseCasesProvider";
 
@@ -40,8 +39,7 @@ export function Screens() {
       {screen === "playerHand" && playerHandFor !== null && !reviewingScan && (
         <PlayerHandScreen player={playerHandFor} />
       )}
-      {/* Over whichever screen opened them: the add sheet opens from the breakdown as well as the cards. */}
-      <ScoreboardPanel />
+      {/* Over whichever screen opened it: the breakdown as well as the cards. The scoreboard panel is part of the cards screen. */}
       <AddToScoreboardSheet />
       {reviewingScan && <ScanReviewScreen />}
       <ScanProgress />
