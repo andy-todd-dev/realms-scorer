@@ -3,7 +3,7 @@
   "image": "mcr.microsoft.com/devcontainers/base:2-trixie",
   "features": {
     "ghcr.io/devcontainers/features/node:2.1.2": {
-      "version": "26.13.0"
+      "version": "26.14.0"
     },
     "ghcr.io/anthropics/devcontainer-features/claude-code:1": {},
     "ghcr.io/devcontainers/features/github-cli:1": {},
@@ -12,8 +12,8 @@
       "jdkDistro": "tem"
     },
     "ghcr.io/andy-todd-dev/devcontainer-features/android-sdk:1": {
-      "platformsVersion": "36",
-      "buildToolsVersion": "36.0.0",
+      "platformsVersion": "37.0",
+      "buildToolsVersion": "37.0.0",
       "installNdk": true,
       "ndkVersion": "27.1.12297006",
       "installCmake": true,
@@ -33,11 +33,12 @@
     "EXPO_UNSTABLE_HEADLESS": "1",
     // Headless mode also turns these checks off, and they're still wanted.
     "EXPO_NO_DEPENDENCY_VALIDATION": "0",
-    "EXPO_NO_NEW_ARCH_COMPAT_CHECK": "0"
+    "EXPO_NO_NEW_ARCH_COMPAT_CHECK": "0",
+    "MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED": "true"
   },
   "customizations": {
     "vscode": {
-      "extensions": ["esbenp.prettier-vscode"]
+      "extensions": ["esbenp.prettier-vscode", "-vscjava.vscode-java-pack"]
     }
   },
   "runArgs": [

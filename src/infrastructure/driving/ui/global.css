@@ -15,6 +15,9 @@
 /* Tailwind reads this as a class in the scoreboard's wording, for 1st, 2nd and so on, but it does nothing on native. */
 @source not inline("ordinal");
 
+/* Tailwind reads this as a class in the scoreboard sheet's pressBehavior value, but it does nothing on native. */
+@source not inline("collapse");
+
 /* The app is dark-only, so there is one set of values, and GluestackUIProvider is fixed to dark.
    Values are design tokens from design/mockups/DESIGN-NOTES.md, as space-separated RGB channels. */
 @layer theme {

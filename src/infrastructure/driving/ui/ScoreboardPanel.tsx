@@ -10,7 +10,14 @@ import Plus from "lucide-react-native/icons/plus";
 import Trophy from "lucide-react-native/icons/trophy";
 import X from "lucide-react-native/icons/x";
 import { styled } from "nativewind";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ComponentType,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   BackHandler,
   type LayoutChangeEvent,
@@ -57,9 +64,14 @@ import {
 } from "./scoreboard-wording";
 import { useUseCases } from "./UseCasesProvider";
 
-// Typed with React Native's ScrollView props, which it takes: its own type is too deep for styled's.
+// Typed with only the props used here: since React Native 0.87, styled's mapping type
+// is too complex for TypeScript over the full ScrollView props, or the sheet's own type.
 const StyledScrollView = styled(
-  BottomSheetScrollView as (props: ScrollViewProps) => ReactNode,
+  BottomSheetScrollView as ComponentType<{
+    style?: ScrollViewProps["style"];
+    contentContainerStyle?: ScrollViewProps["contentContainerStyle"];
+    children?: ReactNode;
+  }>,
   {
     className: "style",
     contentContainerClassName: "contentContainerStyle",
@@ -84,6 +96,8 @@ const PANEL_RADIUS = 24;
 // at rest collapsed. The gap between them stops a drag that hovers near the bottom mounting and unmounting it.
 const SHOWING_FROM = 0.01;
 const COLLAPSED_BELOW = 0.001;
+// How close to a snap point the panel counts as there, allowing for rounding in the sheet's index.
+const AT_SNAP_POINT = 0.001;
 
 type Confirming =
   | { readonly kind: "clear" }
@@ -225,8 +239,10 @@ export function ScoreboardPanel({
   const { navigation, navigate } = useNavigation();
   const { scoreboardOpen, screen } = navigation;
   const sheetRef = useRef<BottomSheet>(null);
-  // The latest state, for the sheet's callback, which only acts when the sheet and navigation disagree.
+  // The latest state, for reaching a snap point, which only acts when the sheet and navigation disagree.
   const openRef = useRef(scoreboardOpen);
+  // The snap point the sheet last reached. It mounts collapsed, whatever navigation says.
+  const reached = useSharedValue(0);
   const snapPoints = useMemo(
     () => [Math.max(collapsedHeight, 1), "92%"],
     [collapsedHeight],
@@ -234,16 +250,38 @@ export function ScoreboardPanel({
 
   useEffect(() => {
     openRef.current = scoreboardOpen;
-    sheetRef.current?.snapToIndex(scoreboardOpen ? 1 : 0);
-  }, [scoreboardOpen]);
+    const index = scoreboardOpen ? 1 : 0;
+    // Not when it's already there, perhaps held by a finger, which the snap would pull against.
+    if (Math.abs(animatedIndex.get() - index) > AT_SNAP_POINT) {
+      sheetRef.current?.snapToIndex(index);
+    }
+  }, [scoreboardOpen, animatedIndex]);
 
-  const onSettled = (index: number) => {
+  const onReached = (index: number) => {
     if (index === 1 && !openRef.current) {
       navigate(scoreboardOpened());
     } else if (index === 0 && openRef.current) {
       navigate(scoreboardClosed());
     }
   };
+
+  // Watches the sheet itself rather than its onChange, which only fires after a settling animation: a drag
+  // that ends right on a snap point has nothing to animate, so the sheet would be open with the strip's header.
+  useAnimatedReaction(
+    () => {
+      const index = animatedIndex.get();
+      if (index >= 1 - AT_SNAP_POINT) {
+        return 1;
+      }
+      return index <= AT_SNAP_POINT ? 0 : -1;
+    },
+    (index) => {
+      if (index !== -1 && index !== reached.get()) {
+        reached.set(index);
+        scheduleOnRN(onReached, index);
+      }
+    },
+  );
 
   // Back closes the panel, while it's the screen in front.
   const closesOnBack = scoreboardOpen && screen === "home";
@@ -302,7 +340,6 @@ export function ScoreboardPanel({
       backgroundComponent={null}
       backdropComponent={Backdrop}
       animatedIndex={animatedIndex}
-      onChange={onSettled}
     >
       {/* Its own background, so nothing shows through below the strip before the body has rendered. */}
       <Animated.View

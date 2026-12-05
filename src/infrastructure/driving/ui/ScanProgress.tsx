@@ -1,6 +1,11 @@
 import { styled } from "nativewind";
-import { useEffect, useMemo } from "react";
-import { ActivityIndicator, BackHandler, View } from "react-native";
+import { type ComponentType, useEffect, useMemo } from "react";
+import {
+  ActivityIndicator,
+  type ActivityIndicatorProps,
+  BackHandler,
+  View,
+} from "react-native";
 import { scanSheetOpened } from "./navigation";
 import { useNavigation } from "./NavigationProvider";
 import { Button, ButtonText } from "./gluestack/button";
@@ -11,9 +16,15 @@ import { scanProgress } from "./scan";
 import { useScan } from "./ScanProvider";
 
 // ActivityIndicator takes its colour as a prop, so NativeWind is told to pass the text colour class through as one.
-const Spinner = styled(ActivityIndicator, {
-  className: { target: false, nativeStyleMapping: { color: true } },
-});
+// Typed with only the props used here, as styled's mapping type is too complex over its full props.
+const Spinner = styled(
+  ActivityIndicator as ComponentType<
+    Pick<ActivityIndicatorProps, "color" | "size">
+  >,
+  {
+    className: { target: false, nativeStyleMapping: { color: true } },
+  },
+);
 
 // Covers the home screen while a photo is read, and explains when reading it failed.
 export function ScanProgress() {

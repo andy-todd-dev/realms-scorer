@@ -62,7 +62,7 @@ Gluestack v5 components, styled with NativeWind v5 and Tailwind v4. `design/mock
 - Use `font-heading` and `font-body-*`. Each font weight is its own family, so `font-medium` and `font-bold` don't work.
 - Third-party components need NativeWind's `styled` to accept `className`, as in `Screen.tsx`.
 - Import icons from their own path, such as `lucide-react-native/icons/x`. Importing from the package root bundles every icon.
-- Some valid Tailwind classes do nothing on native, and lint won't catch them. Metro's `react-native-css` output lists what it drops, and should list nothing, so treat any entry as a problem to fix. `tabular-nums` is one such class, so use `fontVariant` in `style`.
+- Some valid Tailwind classes do nothing on native, and lint won't catch them. Metro's `react-native-css` output lists what it drops, and should list nothing, so treat any entry as a problem to fix. NativeWind turns this list off by default, so `metro.config.js` turns it back on with `warnings`. A word Tailwind reads as a class in a prop value or wording needs a `@source not inline` entry in `global.css`. `tabular-nums` is one such class, so use `fontVariant` in `style`.
 - `npm run lint` rejects unknown classes. A new prop that takes classes needs adding to `classProps` in `eslint.config.js`.
 
 Gluestack components are source files copied into `ui/gluestack/`:
@@ -70,10 +70,10 @@ Gluestack components are source files copied into `ui/gluestack/`:
 - Add them with `npm run ui:add`, not the Gluestack CLI directly. On every install the CLI sets `legacy-peer-deps` in `.npmrc`, which hides peer conflicts and removes peers that Jest needs, so the script undoes it.
 - `ui/gluestack/` is in `.prettierignore`, so these files keep their upstream formatting and re-adding a component only shows real changes.
 - Re-adding a component overwrites it. Prefer tokens and `className` at the call site, and keep other edits to these files small. Most have local edits to reapply: `button`, `heading`, `card` and `gluestack-ui-provider` for the design, `alert-dialog` for a type error in its entering animation, and any file with web-only classes, which come with new components too. Remove `index.web.tsx` files, `isWeb` branches, `web:` classes and anything else Metro reports as dropped.
-- Components that need `@legendapp/motion` fail to install while NativeWind is a prerelease, as `5.0.0-rc.1` doesn't satisfy its `>=4.0.0` peer range. Use a narrow `overrides` entry for that package rather than `legacy-peer-deps`.
+- Components that need `@legendapp/motion` fail to install while NativeWind is a prerelease, as `5.0.0-rc.2` doesn't satisfy its `>=4.0.0` peer range. Use a narrow `overrides` entry for that package rather than `legacy-peer-deps`.
 - With `android/` present, the CLI can't detect an Expo project and `-y` makes it choose `library`, which replaces NativeWind v5 with v4. Don't pass `-y` to `init`, and choose Expo when asked.
 
-`nativewind` and `react-native-css` are pinned as an exact release candidate pair, and `tailwindcss` and `@tailwindcss/postcss` to 4.2.x. Revisit these when NativeWind v5 is stable.
+`nativewind` and `react-native-css` are pinned as an exact release candidate pair, matched to the Expo SDK (`5.0.0-rc.2` and `4.0.0-rc.1` for SDK 58), so upgrade them together with it, and `tailwindcss` and `@tailwindcss/postcss` to 4.2.x. Revisit these when NativeWind v5 is stable.
 
 ## Architecture
 
