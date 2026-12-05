@@ -1,5 +1,6 @@
 // NativeWind needs this outside the file that registers the root component, which is main.tsx.
 import "./global.css";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Provider } from "react-redux";
 import type { AppUseCases } from "../../../application/app-use-cases";
@@ -19,18 +20,21 @@ export function App({
   useCases: AppUseCases;
 }) {
   return (
-    <Provider store={store}>
-      <UseCasesProvider useCases={useCases}>
-        <NavigationProvider>
-          <ScanProvider>
-            <SafeAreaProvider>
-              <GluestackUIProvider mode="dark">
-                <Screens />
-              </GluestackUIProvider>
-            </SafeAreaProvider>
-          </ScanProvider>
-        </NavigationProvider>
-      </UseCasesProvider>
-    </Provider>
+    // Outermost, so gestures work everywhere, including in Gluestack's overlay host.
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <Provider store={store}>
+        <UseCasesProvider useCases={useCases}>
+          <NavigationProvider>
+            <ScanProvider>
+              <SafeAreaProvider>
+                <GluestackUIProvider mode="dark">
+                  <Screens />
+                </GluestackUIProvider>
+              </SafeAreaProvider>
+            </ScanProvider>
+          </NavigationProvider>
+        </UseCasesProvider>
+      </Provider>
+    </GestureHandlerRootView>
   );
 }

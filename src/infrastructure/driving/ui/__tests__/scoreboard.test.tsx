@@ -89,10 +89,12 @@ describe("adding a hand to the scoreboard", () => {
 
     expect(await screen.findByTestId("score-Beth")).toHaveTextContent("14");
     expect(screen.getByTestId("meta-Beth")).toHaveTextContent("Just added");
-    expect(screen.getByTestId("score-next-player")).toBeOnTheScreen();
+    expect(screen.getByTestId("strip-count")).toHaveTextContent("1");
+
+    // The cards and score bar are behind the panel, out of reach until it closes.
+    await app.press("score-next-player");
     await expectScore("0");
     expect(screen.getByTestId("card-tile-king")).not.toBeChecked();
-    expect(screen.getByTestId("strip-count")).toHaveTextContent("1");
   });
 
   it("closes the panel for the next player, and stops calling the entry new", async () => {
@@ -257,6 +259,12 @@ describe("the scoreboard panel", () => {
     await addHand(app, "Beth", ["king", "queen"]);
     await addHand(app, "Cai", ["knights"]);
     await addHand(app, "Dee", ["king", "queen"]);
+
+    expect(screen.getByTestId("scoreboard-strip")).toHaveProp(
+      "accessibilityLabel",
+      "Scoreboard, 3 players, Cai leads with 20. Open scoreboard",
+    );
+
     await app.press("open-scoreboard");
     await screen.findByTestId("scoreboard-panel");
 
@@ -269,10 +277,6 @@ describe("the scoreboard panel", () => {
     expect(screen.getByTestId("open-player-Beth")).toHaveProp(
       "accessibilityLabel",
       "Beth, tied for 2nd, 14 points. Show their hand",
-    );
-    expect(screen.getByTestId("scoreboard-strip")).toHaveProp(
-      "accessibilityLabel",
-      "Scoreboard, 3 players, Cai leads with 20. Open scoreboard",
     );
   });
 

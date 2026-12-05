@@ -3,9 +3,13 @@ import Check from "lucide-react-native/icons/check";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
 import RotateCcw from "lucide-react-native/icons/rotate-ccw";
 import type { LucideProps } from "lucide-react-native";
-import { useEffect, useRef } from "react";
-import { View } from "react-native";
-import Animated from "react-native-reanimated";
+import { useEffect, useRef, useState } from "react";
+import { type LayoutChangeEvent, View } from "react-native";
+import Animated, {
+  Extrapolation,
+  interpolate,
+  useAnimatedStyle,
+} from "react-native-reanimated";
 import { useAppSelector } from "../state/hooks";
 import { cardRevealed, choiceSheetOpened, scanSheetOpened } from "./navigation";
 import { useNavigation } from "./NavigationProvider";
@@ -30,7 +34,7 @@ import { VStack } from "./gluestack/vstack";
 import { Screen } from "./Screen";
 import { ScanSheet } from "./ScanSheet";
 import { ScoreBar } from "./ScoreBar";
-import { ScoreboardStrip } from "./ScoreboardStrip";
+import { ScoreboardPanel, useScoreboardPanel } from "./ScoreboardPanel";
 import { SuitDot } from "./SuitDot";
 import { SUITS } from "./theme";
 import { useHideOnScroll } from "./useHideOnScroll";
@@ -47,11 +51,28 @@ const EDGES_ABOVE_SCORE_BAR = ["top", "left", "right"] as const;
 export function HomeScreen() {
   const { headerHeight, headerStyle, onHeaderLayout, onScroll } =
     useHideOnScroll();
+  const panel = useScoreboardPanel();
+  const [scoreBarHeight, setScoreBarHeight] = useState(0);
+  // While the scoreboard panel is up, what's behind it is out of reach, for touch and for screen readers.
+  const behindPanel = panel.showing ? "no-hide-descendants" : "auto";
+
+  // The score bar fades out as the panel rises over it, following the drag.
+  const scoreBarStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(
+      panel.animatedIndex.get(),
+      [0, 1],
+      [1, 0],
+      Extrapolation.CLAMP,
+    ),
+  }));
 
   return (
     <Screen edges={EDGES_ABOVE_SCORE_BAR}>
       {/* Clips the header as it slides away, so it doesn't show over the status bar. */}
-      <View className="flex-1 overflow-hidden">
+      <View
+        className="flex-1 overflow-hidden"
+        importantForAccessibility={behindPanel}
+      >
         <Grid headerHeight={headerHeight} onScroll={onScroll} />
         {/* box-none so the grid can still be scrolled from where the header was. */}
         <View pointerEvents="box-none" className="absolute inset-x-0 top-0">
@@ -60,8 +81,24 @@ export function HomeScreen() {
           </Animated.View>
         </View>
       </View>
-      <ScoreboardStrip />
-      <ScoreBar />
+      {/* Room for the panel's strip, which the panel draws over this. */}
+      <View style={{ height: panel.stripHeight }} />
+      {/* Collapsed, the panel shows just its strip, above the score bar. */}
+      <ScoreboardPanel
+        panel={panel}
+        collapsedHeight={panel.stripHeight + scoreBarHeight}
+      />
+      {/* After the panel, so it's drawn over the panel's lower part while collapsed. */}
+      <Animated.View
+        style={scoreBarStyle}
+        onLayout={({ nativeEvent: { layout } }: LayoutChangeEvent) =>
+          setScoreBarHeight(layout.height)
+        }
+        pointerEvents={panel.showing ? "none" : "auto"}
+        importantForAccessibility={behindPanel}
+      >
+        <ScoreBar />
+      </Animated.View>
       <ChoiceSheet />
       <ScanSheet />
     </Screen>
