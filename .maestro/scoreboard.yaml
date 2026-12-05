@@ -73,13 +73,14 @@ appId: dev.andytodd.realmsscorer
     id: score-Beth
     text: "14"
 - assertVisible: "Just added"
-- assertVisible:
-    id: hand-score
-    text: "0"
 - tapOn:
     id: score-next-player
 - assertNotVisible:
     id: scoreboard-panel
+# The score bar is hidden behind the open panel, so the cleared hand shows once it closes.
+- assertVisible:
+    id: hand-score
+    text: "0"
 
 # Cai's hand: King alone, 8 with no Army for its bonus. The grid is still at the Leaders.
 - scrollUntilVisible:

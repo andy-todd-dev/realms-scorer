@@ -3,7 +3,7 @@ import ChevronRight from "lucide-react-native/icons/chevron-right";
 import Trophy from "lucide-react-native/icons/trophy";
 import X from "lucide-react-native/icons/x";
 import { ReactNode, useCallback, useEffect, useRef } from "react";
-import { BackHandler, ScrollView } from "react-native";
+import { BackHandler, ScrollView, type ScrollViewInstance } from "react-native";
 import { useAppSelector } from "../state/hooks";
 import {
   addSheetOpened,
@@ -307,7 +307,7 @@ function BreakdownView({
 }) {
   const { removeCardFromHand } = useUseCases();
   const { navigate } = useNavigation();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   // Where each card's row starts in the list, so a card chip can scroll to it.
   const rowOffsets = useRef(new Map<string, number>());
 

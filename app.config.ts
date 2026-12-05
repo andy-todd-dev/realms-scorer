@@ -44,6 +44,7 @@ const config: ExpoConfig = {
       },
     ],
     "./plugins/with-no-navigation-bar-scrim",
+    "./plugins/with-shared-build-tools",
     "expo-image",
     [
       "expo-splash-screen",
