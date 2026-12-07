@@ -172,20 +172,18 @@ export function navigationReducer(
         scoreboardOpen: true,
         justAdded: action.player,
       };
-    // The panel closes while the hand shows, so it doesn't cover it, and reopens on the way back.
+    // The scoreboard panel is part of the cards screen, so it stays open, hidden with it, and is there on the way back.
     case "playerHandOpened":
       return {
         ...state,
         screen: "playerHand",
         playerHandFor: action.player,
-        scoreboardOpen: false,
       };
     case "playerHandClosed":
       return {
         ...state,
         screen: "home",
         playerHandFor: null,
-        scoreboardOpen: true,
       };
   }
 }

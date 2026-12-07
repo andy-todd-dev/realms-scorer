@@ -20,6 +20,31 @@ appId: dev.andytodd.realmsscorer
 - assertNotVisible:
     id: scoreboard-panel
 
+# The strip drags up into the panel, and the panel's top drags back down to the strip.
+- swipe:
+    from:
+      id: scoreboard-strip
+    direction: UP
+- assertVisible:
+    id: scoreboard-panel
+- swipe:
+    from:
+      id: close-scoreboard
+    direction: DOWN
+- assertNotVisible:
+    id: scoreboard-panel
+
+# Back closes the panel, rather than leaving the app.
+- tapOn:
+    id: open-scoreboard
+- assertVisible:
+    id: scoreboard-panel
+- pressKey: back
+- assertNotVisible:
+    id: scoreboard-panel
+- assertVisible:
+    id: card-grid
+
 # Beth's hand: King and Queen, 14 with no Army for their bonuses. Centring keeps the tiles clear of the strip.
 - scrollUntilVisible:
     element:
@@ -48,13 +73,14 @@ appId: dev.andytodd.realmsscorer
     id: score-Beth
     text: "14"
 - assertVisible: "Just added"
-- assertVisible:
-    id: hand-score
-    text: "0"
 - tapOn:
     id: score-next-player
 - assertNotVisible:
     id: scoreboard-panel
+# The score bar is hidden behind the open panel, so the cleared hand shows once it closes.
+- assertVisible:
+    id: hand-score
+    text: "0"
 
 # Cai's hand: King alone, 8 with no Army for its bonus. The grid is still at the Leaders.
 - scrollUntilVisible:
